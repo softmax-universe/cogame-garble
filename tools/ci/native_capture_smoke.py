@@ -137,7 +137,7 @@ def main():
                 raw = self.rfile.read(int(self.headers["Content-Length"]))
                 body = json.loads(raw)
                 assert self.path == "/v1/messages"
-                assert body["model"] == "anthropic/claude-haiku-4.5"
+                assert body["model"] == "anthropic/claude-haiku-5.5"
                 seat = int(self.headers["X-Coworld-Player-Slot"])
                 view, _ = json.JSONDecoder().raw_decode(body["messages"][0]["content"])
                 turn = view["turn"]
@@ -424,7 +424,7 @@ def main():
                 **BASE,
                 "COWORLD_PLAYER_WS_URL": f"ws://127.0.0.1:{gameport}/player?slot={seat}&token=local-token-{seat}",
                 "COWORLD_LLM_ENDPOINT": f"http://127.0.0.1:{model.server_port}",
-                "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
+                "COWORLD_LLM_MODEL": "anthropic/claude-haiku-5.5",
             }
             command = [str(args.player.resolve())]
             if args.case == "legacy":

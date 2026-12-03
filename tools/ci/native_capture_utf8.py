@@ -65,7 +65,7 @@ def main():
         else:
             raise AssertionError("fixture must violate strict JSON whitespace")
     payload = {
-        "model": "anthropic/claude-haiku-4.5",
+        "model": "anthropic/claude-haiku-5.5",
         "content": [{"type": "text", "text": text}],
         "stop_reason": "end_turn",
         "usage": {"input_tokens": 0, "output_tokens": 0},
@@ -99,7 +99,7 @@ def main():
             assert self.path == "/v1/messages"
             assert self.headers["X-Coworld-Player-Slot"] == "0"
             assert request["max_tokens"] == 900
-            assert request["model"] == "anthropic/claude-haiku-4.5"
+            assert request["model"] == "anthropic/claude-haiku-5.5"
             (out / "actual-request.json").write_text(
                 json.dumps(
                     {"body": request, "body_b64": base64.b64encode(raw).decode()},
@@ -202,7 +202,7 @@ def main():
             **base,
             "COWORLD_PLAYER_WS_URL": f"ws://127.0.0.1:{server.socket.getsockname()[1]}/player?slot=0&token=local-only",
             "COWORLD_LLM_ENDPOINT": f"http://127.0.0.1:{model.server_port}",
-            "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
+            "COWORLD_LLM_MODEL": "anthropic/claude-haiku-5.5",
         }
         (out / "env-keys.json").write_text(
             json.dumps(

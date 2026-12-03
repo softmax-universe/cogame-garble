@@ -98,7 +98,7 @@ def main():
                 body = self.rfile.read(int(self.headers["Content-Length"]))
                 request = json.loads(body.decode("utf8", errors="surrogateescape"))
                 assert (
-                    request["model"] == "anthropic/claude-haiku-4.5"
+                    request["model"] == "anthropic/claude-haiku-5.5"
                     and request["max_tokens"] == 900
                 )
                 view, _ = json.JSONDecoder().raw_decode(
@@ -222,7 +222,7 @@ def main():
             env = BASE | {
                 "COWORLD_PLAYER_WS_URL": f"ws://127.0.0.1:{gameport}/player?slot={seat}&token=local-{seat}",
                 "COWORLD_LLM_ENDPOINT": f"http://127.0.0.1:{server.server_port}",
-                "COWORLD_LLM_MODEL": "anthropic/claude-haiku-4.5",
+                "COWORLD_LLM_MODEL": "anthropic/claude-haiku-5.5",
             }
             audits["player_keys"].append(sorted(env))
             (out / "env-key-audit.json").write_text(json.dumps(audits, indent=2) + "\n")
