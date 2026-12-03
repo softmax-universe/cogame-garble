@@ -126,7 +126,7 @@ uv run coworld upload-coworld <this dir>/dist/coworld_manifest.json
 ```
 
 The manifest lists `garble-player` first as the native model player with
-`COWORLD_LLM_ENABLED=true` and `anthropic/claude-haiku-4.5`, with
+`COWORLD_LLM_ENABLED=true` and `anthropic/claude-haiku-5.5`, with
 `garble-quoter` and `garble-shark` as explicit separate scripted IDs. The
 release certification fixture seats every declared player ID (`garble-player`,
 `garble-quoter`, and `garble-shark`) for eight turns. Ordinary offline scripted
@@ -135,7 +135,7 @@ Ordinary Standard games remain twelve turns.
 
 The bundled prompt player opts into metered hosted inference with
 `COWORLD_LLM_ENABLED=true` and the explicit model
-`anthropic/claude-haiku-4.5`. Quoter and Shark do not enable inference.
+`anthropic/claude-haiku-5.5`. Quoter and Shark do not enable inference.
 Custom prompt policies also need the `--use-llm` option below; without hosted
 inference or local provider credentials, the prompt player is disabled and
 terminates the episode unscored rather than falling back to Quoter.
@@ -145,7 +145,7 @@ terminates the episode unscored rather than falling back to Quoter.
 ```bash
 uv run coworld upload-policy <garble image> --name my-garble \
   --run /bin/garble-player \
-  --use-llm --llm-model anthropic/claude-haiku-4.5 \
+  --use-llm --llm-model anthropic/claude-haiku-5.5 \
   --secret-env PLAYER_PROMPT="Your Garble strategy here."
 ```
 

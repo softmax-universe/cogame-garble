@@ -177,7 +177,7 @@ def run_episode(
                 else:
                     assert model is not None
                     penv["COWORLD_LLM_ENDPOINT"] = f"http://127.0.0.1:{model.server_port}"
-                    penv["COWORLD_LLM_MODEL"] = "anthropic/claude-haiku-4.5"
+                    penv["COWORLD_LLM_MODEL"] = "anthropic/claude-haiku-5.5"
             else:
                 penv["PLAYER_SCRIPTED"] = "quoter"
             ph = (out / f"player-{seat}.log").open("w")
@@ -405,7 +405,7 @@ def main() -> None:
     manifest = json.loads((ROOT / "coworld_manifest_template.json").read_text())
     assert manifest["player"][0]["id"] == "garble-player"
     assert manifest["player"][0]["env"].get("COWORLD_LLM_ENABLED") == "true"
-    assert manifest["player"][0]["env"].get("COWORLD_LLM_MODEL") == "anthropic/claude-haiku-4.5"
+    assert manifest["player"][0]["env"].get("COWORLD_LLM_MODEL") == "anthropic/claude-haiku-5.5"
     assert "PLAYER_SCRIPTED" not in manifest["player"][0]["env"]
     players_by_id = {p["id"]: p for p in manifest["player"]}
     cert_cfg = manifest["certification"]["game_config"]
