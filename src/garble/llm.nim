@@ -410,7 +410,7 @@ proc extractJsonObject*(text: string): JsonNode =
   except ValueError as error:
     raise newException(GarbleError, "invalid JSON object in response: " & error.msg)
 
-proc requestFor(client: LlmClient, system, user: string, slot: int):
+proc requestFor(client: LlmClient, system, user: string, slot: int, tickets: JsonNode):
     tuple[url: string, headers: HttpHeaders, body: string] =
   var body = %*{
     "max_tokens": client.maxOutputTokens,
@@ -430,14 +430,18 @@ proc requestFor(client: LlmClient, system, user: string, slot: int):
     body["model"] = %client.model
     if client.model == "anthropic/claude-haiku-5.5":
       body["thinking"] = %*{"type": "disabled"}
+      var ids: seq[int]
+      for ticket in tickets: ids.add(ticket["id"].getInt())
       let confirm = %*{"type": "object", "additionalProperties": false,
         "required": ["ticket", "side", "commodity", "qty", "price"],
-        "properties": {"ticket": {"type": "integer"}, "side": {"type": "string", "enum": ["BUY", "SELL"]},
+        "properties": {"ticket": {"type": "integer", "enum": ids}, "side": {"type": "string", "enum": ["BUY", "SELL"]},
           "commodity": {"type": "string", "enum": ["ORE", "OAT", "TIN", "TAR"]},
           "qty": {"type": "integer"}, "price": {"type": "integer"}}}
-      body["output_config"] = %*{"format": {"type": "json_schema", "schema": {
+      let schema = %*{
         "type": "object", "additionalProperties": false, "properties": {"channel": {"type": "string"},
-          "text": {"type": "string"}, "notes": {"type": "string"}, "confirm": confirm}}}}
+          "text": {"type": "string"}, "notes": {"type": "string"}}}
+      if ids.len > 0: schema["properties"]["confirm"] = confirm
+      body["output_config"] = %*{"format": {"type": "json_schema", "schema": schema}}
     headers["anthropic-version"] = AnthropicVersion
     result.url = client.sidecarEndpoint & "/v1/messages"
   else:
@@ -572,7 +576,7 @@ proc choosePromptAction*(client: LlmClient, view: JsonNode, prompt: string,
     capture: PrivateCapture = nil): JsonNode =
   let system = systemPrompt(view["alias"].getStr(), selection)
   let user = $view & "\n\n" & operatorBlock(prompt) & ActionReplyInstruction
-  var request = client.requestFor(system, user, -1)
+  var request = client.requestFor(system, user, -1, view["tickets"])
   if client.transport == ltSidecar:
     request.headers["x-coworld-player-slot"] = $slot
   var attempt: DecisionAttempt
