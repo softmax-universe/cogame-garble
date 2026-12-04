@@ -430,6 +430,14 @@ proc requestFor(client: LlmClient, system, user: string, slot: int):
     body["model"] = %client.model
     if client.model == "anthropic/claude-haiku-5.5":
       body["thinking"] = %*{"type": "disabled"}
+      let confirm = %*{"type": "object", "additionalProperties": false,
+        "required": ["ticket", "side", "commodity", "qty", "price"],
+        "properties": {"ticket": {"type": "integer"}, "side": {"type": "string", "enum": ["BUY", "SELL"]},
+          "commodity": {"type": "string", "enum": ["ORE", "OAT", "TIN", "TAR"]},
+          "qty": {"type": "integer"}, "price": {"type": "integer"}}}
+      body["output_config"] = %*{"format": {"type": "json_schema", "schema": {
+        "type": "object", "additionalProperties": false, "properties": {"channel": {"type": "string"},
+          "text": {"type": "string"}, "notes": {"type": "string"}, "confirm": confirm}}}}
     headers["anthropic-version"] = AnthropicVersion
     result.url = client.sidecarEndpoint & "/v1/messages"
   else:
